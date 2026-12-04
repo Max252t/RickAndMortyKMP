@@ -15,8 +15,6 @@ import androidx.compose.ui.semantics.semantics
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
-import coil3.ImageLoader
-import coil3.compose.setSingletonImageLoaderFactory
 import org.jetbrains.compose.resources.painterResource
 import org.jetbrains.compose.resources.stringResource
 import org.topit.rickmorty.data.RickMortyRepositoryImpl
@@ -56,10 +54,6 @@ private class NavigationState : ViewModel() {
 
 @Composable
 fun App(navigator: Navigator) {
-    setSingletonImageLoaderFactory { context ->
-        ImageLoader.Builder(context).diskCache(null).build()
-    }
-
     val store = rememberStringStore()
     val favorites = remember(store) { Favorites(store) }
     val repository = remember(store) { RickMortyRepositoryImpl(CachedCharacterDataSource(network, store)) }
