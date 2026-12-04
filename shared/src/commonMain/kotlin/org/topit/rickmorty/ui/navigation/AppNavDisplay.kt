@@ -15,6 +15,7 @@ import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import androidx.lifecycle.viewmodel.compose.viewModel
 import androidx.navigation3.runtime.entryProvider
 import androidx.navigation3.ui.NavDisplay
+import org.topit.rickmorty.ui.components.Favorites
 import org.topit.rickmorty.ui.detail.CharacterDetailViewModel
 import org.topit.rickmorty.ui.detail.CharacterDetailViewModelFactory
 import org.topit.rickmorty.ui.list.CharacterListViewModel
@@ -27,6 +28,7 @@ private const val TRANSITION_MS = 300
 @Composable
 fun AppNavDisplay(
     navigator: Navigator,
+    favorites: Favorites,
     listViewModelFactory: CharacterListViewModelFactory,
     detailViewModelFactory: CharacterDetailViewModelFactory,
     modifier: Modifier = Modifier,
@@ -55,6 +57,7 @@ fun AppNavDisplay(
                 CharacterDetailScreen(
                     state = state,
                     onIntent = viewModel::onIntent,
+                    favorites = favorites,
                     modifier = Modifier.fillMaxSize(),
                 )
             }

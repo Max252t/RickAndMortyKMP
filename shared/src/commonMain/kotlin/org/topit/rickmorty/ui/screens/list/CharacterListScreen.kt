@@ -7,9 +7,11 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
-import androidx.compose.foundation.lazy.rememberLazyListState
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.GridItemSpan
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
+import androidx.compose.foundation.lazy.grid.rememberLazyGridState
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -81,7 +83,7 @@ private fun CharacterList(
     onIntent: (CharacterListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val listState = rememberLazyListState()
+    val listState = rememberLazyGridState()
     val isNearEnd by remember(listState) {
         derivedStateOf {
             val layout = listState.layoutInfo
@@ -93,7 +95,9 @@ private fun CharacterList(
     LaunchedEffect(isNearEnd, canLoadMore) {
         if (isNearEnd && canLoadMore) onIntent(CharacterListIntent.NextPageRequested)
     }
-    LazyColumn(
+    LazyVerticalGrid(
+        columns = GridCells.Adaptive(320.dp),
+        horizontalArrangement = Arrangement.spacedBy(12.dp),
         state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -107,14 +111,14 @@ private fun CharacterList(
             )
         }
         if (content.isLoadingMore) {
-            item(key = "loading") {
+            item(key = "loading", span = { GridItemSpan(maxLineSpan) }) {
                 Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) {
                     CircularProgressIndicator()
                 }
             }
         }
         content.loadMoreError?.let { error ->
-            item(key = "error") {
+            item(key = "error", span = { GridItemSpan(maxLineSpan) }) {
                 Box(Modifier.fillMaxWidth(), Alignment.Center) {
                     LoadErrorView(
                         error = error,

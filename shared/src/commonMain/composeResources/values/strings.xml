@@ -29,4 +29,8 @@
     <string name="detail_origin">Происхождение</string>
     <string name="detail_location">Последнее местоположение</string>
     <string name="detail_episodes">Эпизодов</string>
+    <string name="favorites">Избранное</string>
+    <string name="favorites_empty">В избранном пока пусто</string>
+    <string name="add_favorite">Добавить в избранное</string>
+    <string name="remove_favorite">Убрать из избранного</string>
 </resources>

@@ -21,7 +21,11 @@ import org.topit.rickmorty.data.RickMortyRepositoryImpl
 import org.topit.rickmorty.data.api.RickMortyApi
 import org.topit.rickmorty.data.datasource.NetworkCharacterDataSource
 import org.topit.rickmorty.data.network.createHttpClient
-import org.topit.rickmorty.domain.repositories.RickMortyRepository
+import org.topit.rickmorty.data.datasource.CachedCharacterDataSource
+import org.topit.rickmorty.data.store.rememberStringStore
+import org.topit.rickmorty.ui.components.Favorites
+import org.topit.rickmorty.ui.components.FavoritesMenu
+import org.topit.rickmorty.ui.navigation.Screen
 import org.topit.rickmorty.ui.navigation.AppNavDisplay
 import org.topit.rickmorty.ui.navigation.Navigator
 import org.topit.rickmorty.ui.detail.CharacterDetailViewModelFactory
@@ -36,21 +40,25 @@ import org.topit.rickmorty.ui.locale.AppLanguage
 import org.topit.rickmorty.ui.locale.AppLocaleProvider
 import org.topit.rickmorty.ui.theme.AppTheme
 
-private val repository: RickMortyRepository by lazy {
-    RickMortyRepositoryImpl(NetworkCharacterDataSource(RickMortyApi(createHttpClient())))
-}
+private val network by lazy { NetworkCharacterDataSource(RickMortyApi(createHttpClient())) }
 
 @Composable
-fun App() {
+fun App(navigator: Navigator = remember { Navigator() }) {
     setSingletonImageLoaderFactory { context ->
         ImageLoader.Builder(context).diskCache(null).build()
     }
 
-    var darkTheme by remember { mutableStateOf(false) }
-    var language by remember { mutableStateOf(AppLanguage.system()) }
-
-    val navigator = remember { Navigator() }
-    val listViewModelFactory = remember { CharacterListViewModelFactory(navigator, repository) }
+    val store = rememberStringStore()
+    val favorites = remember(store) { Favorites(store) }
+    val repository = remember(store) { RickMortyRepositoryImpl(CachedCharacterDataSource(network, store)) }
+    var darkTheme by remember { mutableStateOf(store.read("darkTheme").toBoolean()) }
+    var language by remember {
+        val code = store.read("language")
+        mutableStateOf(AppLanguage.entries.find { it.code == code } ?: AppLanguage.system())
+    }
+    val listViewModelFactory = remember(navigator, repository) {
+        CharacterListViewModelFactory(navigator, repository, { store.read("query").orEmpty() }) { store.write("query", it) }
+    }
     val detailViewModelFactory = remember { CharacterDetailViewModelFactory(navigator, repository) }
     val backStack by navigator.backStack.collectAsStateWithLifecycle()
 
@@ -59,14 +67,21 @@ fun App() {
             AppScaffold(
                 onBack = if (backStack.size > 1) navigator::back else null,
                 actions = {
+                    FavoritesMenu(favorites) { navigator.open(Screen.CharacterDetail(it)) }
                     val languageDescription = stringResource(Res.string.action_toggle_language)
                     TextButton(
-                        onClick = { language = language.next() },
+                        onClick = {
+                            language = language.next()
+                            store.write("language", language.code)
+                        },
                         modifier = Modifier.semantics { contentDescription = languageDescription },
                     ) {
                         Text(stringResource(Res.string.language_code))
                     }
-                    IconButton(onClick = { darkTheme = !darkTheme }) {
+                    IconButton(onClick = {
+                        darkTheme = !darkTheme
+                        store.write("darkTheme", darkTheme.toString())
+                    }) {
                         Icon(
                             painter = painterResource(Res.drawable.ic_theme),
                             contentDescription = stringResource(Res.string.action_toggle_theme),
@@ -76,6 +91,7 @@ fun App() {
             ) { modifier ->
                 AppNavDisplay(
                     navigator = navigator,
+                    favorites = favorites,
                     listViewModelFactory = listViewModelFactory,
                     detailViewModelFactory = detailViewModelFactory,
                     modifier = modifier,

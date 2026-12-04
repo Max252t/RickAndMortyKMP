@@ -10,6 +10,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
+import org.topit.rickmorty.ui.components.Favorites
+import org.topit.rickmorty.resources.add_favorite
+import org.topit.rickmorty.resources.remove_favorite
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +44,7 @@ import org.topit.rickmorty.ui.model.CharacterDetailUi
 @Composable
 fun CharacterDetailScreen(
     state: CharacterDetailState,
+    favorites: Favorites,
     onIntent: (CharacterDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -62,6 +67,7 @@ fun CharacterDetailScreen(
         }
         is CharacterDetailState.Loaded -> CharacterDetailContent(
             character = state.character,
+            favorites = favorites,
             onIntent = onIntent,
             modifier = modifier,
         )
@@ -71,6 +77,7 @@ fun CharacterDetailScreen(
 @Composable
 private fun CharacterDetailContent(
     character: CharacterDetailUi,
+    favorites: Favorites,
     onIntent: (CharacterDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -93,6 +100,9 @@ private fun CharacterDetailContent(
         )
         StatusLabel(status = character.status, suffix = character.species)
 
+        TextButton(onClick = { favorites.toggle(character) }) {
+            Text(stringResource(if (character.id in favorites.items) Res.string.remove_favorite else Res.string.add_favorite))
+        }
         Section(stringResource(Res.string.section_info))
         InfoRow(stringResource(Res.string.detail_status), stringResource(character.status.label))
         InfoRow(stringResource(Res.string.detail_species), character.species)

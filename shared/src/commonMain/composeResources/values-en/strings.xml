@@ -29,4 +29,8 @@
     <string name="detail_origin">Origin</string>
     <string name="detail_location">Last known location</string>
     <string name="detail_episodes">Episodes</string>
+    <string name="favorites">Favorites</string>
+    <string name="favorites_empty">No favorites yet</string>
+    <string name="add_favorite">Add to favorites</string>
+    <string name="remove_favorite">Remove from favorites</string>
 </resources>
