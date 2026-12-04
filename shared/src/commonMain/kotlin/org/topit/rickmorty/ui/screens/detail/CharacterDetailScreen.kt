@@ -10,6 +10,14 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconToggleButton
+import org.jetbrains.compose.resources.painterResource
+import org.topit.rickmorty.resources.ic_star
+import org.topit.rickmorty.resources.ic_star_outline
+import org.topit.rickmorty.ui.components.Favorites
+import org.topit.rickmorty.resources.add_favorite
+import org.topit.rickmorty.resources.remove_favorite
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -40,6 +48,7 @@ import org.topit.rickmorty.ui.model.CharacterDetailUi
 @Composable
 fun CharacterDetailScreen(
     state: CharacterDetailState,
+    favorites: Favorites,
     onIntent: (CharacterDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -62,6 +71,7 @@ fun CharacterDetailScreen(
         }
         is CharacterDetailState.Loaded -> CharacterDetailContent(
             character = state.character,
+            favorites = favorites,
             onIntent = onIntent,
             modifier = modifier,
         )
@@ -71,6 +81,7 @@ fun CharacterDetailScreen(
 @Composable
 private fun CharacterDetailContent(
     character: CharacterDetailUi,
+    favorites: Favorites,
     onIntent: (CharacterDetailIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -79,13 +90,27 @@ private fun CharacterDetailContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        CharacterAvatar(
-            imageUrl = character.imageUrl,
-            initials = character.initials,
-            status = character.status,
-            size = 160.dp,
-            textStyle = MaterialTheme.typography.displayMedium,
-        )
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            CharacterAvatar(
+                imageUrl = character.imageUrl,
+                initials = character.initials,
+                status = character.status,
+                size = 160.dp,
+                textStyle = MaterialTheme.typography.displayMedium,
+            )
+            val saved = character.id in favorites.items
+            IconToggleButton(
+                checked = saved,
+                onCheckedChange = { favorites.toggle(character) },
+                modifier = Modifier.align(Alignment.TopEnd),
+            ) {
+                Icon(
+                    painter = painterResource(if (saved) Res.drawable.ic_star else Res.drawable.ic_star_outline),
+                    contentDescription = stringResource(if (saved) Res.string.remove_favorite else Res.string.add_favorite),
+                    tint = if (saved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Text(
             text = character.name,
             style = MaterialTheme.typography.headlineMedium,

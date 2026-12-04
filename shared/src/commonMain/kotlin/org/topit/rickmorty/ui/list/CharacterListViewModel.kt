@@ -30,9 +30,11 @@ class CharacterListViewModel(
     private val navigator: Navigator,
     private val repository: RickMortyRepository,
     private val dispatcher: CoroutineDispatcher = Dispatchers.Default,
+    initialQuery: String = "",
+    private val saveQuery: (String) -> Unit = {},
 ) : ViewModel() {
 
-    private val _state = MutableStateFlow(CharacterListState())
+    private val _state = MutableStateFlow(CharacterListState(query = initialQuery))
     val state: StateFlow<CharacterListState> = _state.asStateFlow()
 
     private var loadJob: Job? = null
@@ -52,6 +54,7 @@ class CharacterListViewModel(
     }
 
     private fun onQueryChanged(query: String) {
+        saveQuery(query)
         _state.update { it.copy(query = query) }
         load(delayBeforeRequest = true)
     }
@@ -106,10 +109,12 @@ class CharacterListViewModel(
 class CharacterListViewModelFactory(
     private val navigator: Navigator,
     private val repository: RickMortyRepository,
+    private val initialQuery: () -> String,
+    private val saveQuery: (String) -> Unit,
 ) : ViewModelProvider.Factory {
 
     override fun <T : ViewModel> create(modelClass: KClass<T>, extras: CreationExtras): T {
         @Suppress("UNCHECKED_CAST")
-        return CharacterListViewModel(navigator = navigator, repository = repository) as T
+        return CharacterListViewModel(navigator, repository, initialQuery = initialQuery(), saveQuery = saveQuery) as T
     }
 }
