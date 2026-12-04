@@ -18,8 +18,9 @@ fun CharacterCard(
     character: CharacterCardUi,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
+    selected: Boolean = false,
 ) {
-    CardSurface(onClick = onClick, modifier = modifier) {
+    CardSurface(onClick = onClick, modifier = modifier, selected = selected) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             CharacterAvatar(
                 imageUrl = character.imageUrl,

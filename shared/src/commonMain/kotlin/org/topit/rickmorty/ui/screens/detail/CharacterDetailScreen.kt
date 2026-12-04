@@ -10,7 +10,11 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
-import androidx.compose.material3.TextButton
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconToggleButton
+import org.jetbrains.compose.resources.painterResource
+import org.topit.rickmorty.resources.ic_star
+import org.topit.rickmorty.resources.ic_star_outline
 import org.topit.rickmorty.ui.components.Favorites
 import org.topit.rickmorty.resources.add_favorite
 import org.topit.rickmorty.resources.remove_favorite
@@ -86,13 +90,27 @@ private fun CharacterDetailContent(
         horizontalAlignment = Alignment.CenterHorizontally,
         verticalArrangement = Arrangement.spacedBy(12.dp),
     ) {
-        CharacterAvatar(
-            imageUrl = character.imageUrl,
-            initials = character.initials,
-            status = character.status,
-            size = 160.dp,
-            textStyle = MaterialTheme.typography.displayMedium,
-        )
+        Box(Modifier.fillMaxWidth(), contentAlignment = Alignment.TopCenter) {
+            CharacterAvatar(
+                imageUrl = character.imageUrl,
+                initials = character.initials,
+                status = character.status,
+                size = 160.dp,
+                textStyle = MaterialTheme.typography.displayMedium,
+            )
+            val saved = character.id in favorites.items
+            IconToggleButton(
+                checked = saved,
+                onCheckedChange = { favorites.toggle(character) },
+                modifier = Modifier.align(Alignment.TopEnd),
+            ) {
+                Icon(
+                    painter = painterResource(if (saved) Res.drawable.ic_star else Res.drawable.ic_star_outline),
+                    contentDescription = stringResource(if (saved) Res.string.remove_favorite else Res.string.add_favorite),
+                    tint = if (saved) MaterialTheme.colorScheme.primary else MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            }
+        }
         Text(
             text = character.name,
             style = MaterialTheme.typography.headlineMedium,
@@ -100,9 +118,6 @@ private fun CharacterDetailContent(
         )
         StatusLabel(status = character.status, suffix = character.species)
 
-        TextButton(onClick = { favorites.toggle(character) }) {
-            Text(stringResource(if (character.id in favorites.items) Res.string.remove_favorite else Res.string.add_favorite))
-        }
         Section(stringResource(Res.string.section_info))
         InfoRow(stringResource(Res.string.detail_status), stringResource(character.status.label))
         InfoRow(stringResource(Res.string.detail_species), character.species)

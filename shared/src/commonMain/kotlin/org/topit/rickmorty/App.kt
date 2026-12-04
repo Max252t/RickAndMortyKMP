@@ -12,7 +12,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
+import androidx.lifecycle.ViewModel
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
+import androidx.lifecycle.viewmodel.compose.viewModel
 import coil3.ImageLoader
 import coil3.compose.setSingletonImageLoaderFactory
 import org.jetbrains.compose.resources.painterResource
@@ -43,7 +45,17 @@ import org.topit.rickmorty.ui.theme.AppTheme
 private val network by lazy { NetworkCharacterDataSource(RickMortyApi(createHttpClient())) }
 
 @Composable
-fun App(navigator: Navigator = remember { Navigator() }) {
+fun App() {
+    val navigation = viewModel { NavigationState() }
+    App(navigation.navigator)
+}
+
+private class NavigationState : ViewModel() {
+    val navigator = Navigator()
+}
+
+@Composable
+fun App(navigator: Navigator) {
     setSingletonImageLoaderFactory { context ->
         ImageLoader.Builder(context).diskCache(null).build()
     }

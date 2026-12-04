@@ -7,11 +7,9 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.lazy.grid.GridCells
-import androidx.compose.foundation.lazy.grid.GridItemSpan
-import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
-import androidx.compose.foundation.lazy.grid.items
-import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.LazyListState
+import androidx.compose.foundation.lazy.items
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedTextField
@@ -39,6 +37,8 @@ private const val LOAD_MORE_THRESHOLD = 3
 @Composable
 fun CharacterListScreen(
     state: CharacterListState,
+    scroll: LazyListState,
+    selectedId: Int? = null,
     onIntent: (CharacterListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
@@ -70,6 +70,8 @@ fun CharacterListScreen(
             }
             is CharacterListContent.Loaded -> CharacterList(
                 content = content,
+                listState = scroll,
+                selectedId = selectedId,
                 onIntent = onIntent,
                 modifier = contentModifier,
             )
@@ -80,10 +82,11 @@ fun CharacterListScreen(
 @Composable
 private fun CharacterList(
     content: CharacterListContent.Loaded,
+    listState: LazyListState,
+    selectedId: Int?,
     onIntent: (CharacterListIntent) -> Unit,
     modifier: Modifier = Modifier,
 ) {
-    val listState = rememberLazyGridState()
     val isNearEnd by remember(listState) {
         derivedStateOf {
             val layout = listState.layoutInfo
@@ -95,9 +98,7 @@ private fun CharacterList(
     LaunchedEffect(isNearEnd, canLoadMore) {
         if (isNearEnd && canLoadMore) onIntent(CharacterListIntent.NextPageRequested)
     }
-    LazyVerticalGrid(
-        columns = GridCells.Adaptive(320.dp),
-        horizontalArrangement = Arrangement.spacedBy(12.dp),
+    LazyColumn(
         state = listState,
         modifier = modifier.fillMaxSize(),
         contentPadding = PaddingValues(16.dp),
@@ -106,19 +107,20 @@ private fun CharacterList(
         items(content.items, key = { it.id }) { character ->
             CharacterCard(
                 character = character,
+                selected = selectedId == character.id,
                 onClick = { onIntent(CharacterListIntent.CardClicked(character.id)) },
                 modifier = Modifier.fillMaxWidth(),
             )
         }
         if (content.isLoadingMore) {
-            item(key = "loading", span = { GridItemSpan(maxLineSpan) }) {
+            item(key = "loading") {
                 Box(Modifier.fillMaxWidth().padding(16.dp), Alignment.Center) {
                     CircularProgressIndicator()
                 }
             }
         }
         content.loadMoreError?.let { error ->
-            item(key = "error", span = { GridItemSpan(maxLineSpan) }) {
+            item(key = "error") {
                 Box(Modifier.fillMaxWidth(), Alignment.Center) {
                     LoadErrorView(
                         error = error,
